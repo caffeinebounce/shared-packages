@@ -36,15 +36,9 @@ pre-commit run --all-files
 
 ## Registry Auth
 
-Local installs from GitHub Packages require a token with `read:packages`.
-Maintainers who publish releases need `write:packages` in the release workflow.
-
-Use either user-level npm config or a local `.npmrc`:
-
-```ini
-@caffeinebounce:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
+The packages are public on npm, so local installs need no token. Release
+auth is described in
+[auto-publish-system.md](./auto-publish-system.md#registry-and-publish-auth).
 
 Do not commit local auth files such as `.env`, `.npmrc` with real tokens, or
 `.yarnrc.local.yml`.

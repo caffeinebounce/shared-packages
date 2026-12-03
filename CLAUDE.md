@@ -28,7 +28,7 @@ business copy, data fetching, and deployment configuration.
 - Vitest and Testing Library for package tests
 - Tsup for package builds
 - Changesets for package versioning and publishing
-- GitHub Packages for private `@caffeinebounce/*` publication
+- npm trusted publishing for public `@caffeinebounce/*` releases
 - Swift Package Manager for `CaffeineNativeUI`
 
 ## Package Map
@@ -63,14 +63,8 @@ yarn build
 yarn test
 ```
 
-Private package publish and install flows use GitHub Packages. Configure a
-token with `read:packages` and `write:packages` when working with registry
-operations:
-
-```ini
-@caffeinebounce:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
+The packages are public on npm, so installs need no token. Release auth is
+described in `docs/auto-publish-system.md` § "Registry and publish auth".
 
 Do not commit local tokens or machine-specific auth files.
 

@@ -23,7 +23,7 @@ flowchart LR
   tsup --> dist["dist JS and DTS"]
   dist --> validate["validate package contracts"]
   validate --> pack["package tarball"]
-  pack --> registry["GitHub Packages"]
+  pack --> registry["npm registry"]
 ```
 
 Each package declares explicit `files` allowlists so publish output is limited
@@ -40,7 +40,7 @@ flowchart TD
   merge --> version["Changesets version PR"]
   version --> release["merge version PR"]
   release --> publish["publish workflow"]
-  publish --> packages["GitHub Packages"]
+  publish --> packages["npm registry"]
   publish --> notify["optional consumer notification"]
 ```
 
