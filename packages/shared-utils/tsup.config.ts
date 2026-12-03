@@ -7,6 +7,7 @@ export default defineConfig({
     "src/formatters.ts",
     "src/string.ts",
     "src/image.ts",
+    "src/docs-search.ts",
   ],
   format: ["esm", "cjs"],
   dts: true,
