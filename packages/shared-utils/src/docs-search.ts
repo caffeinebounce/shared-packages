@@ -98,11 +98,48 @@ export function normalizePath(input: string, base = ""): string {
     .replace(/\/content\.md$/, "")
     .replace(/\.md$/, "");
   if (!value.startsWith("/")) value = `/${value}`;
-  if (value.length > 1) value = value.replace(/\/+$/, "");
+  while (value.length > 1 && value.endsWith("/")) value = value.slice(0, -1);
   if (base && value !== base && !value.startsWith(`${base}/`)) {
     value = value === "/" ? base : `${base}${value}`;
   }
   return value;
+}
+
+/**
+ * Where each markdown link's target sits: the index of its `](` and of the
+ * `)` that closes it. One pass over the text, so a run of `](` with no `)`
+ * cannot make it slow the way a backtracking regular expression would.
+ */
+function links(text: string): [open: number, close: number][] {
+  const found: [number, number][] = [];
+  let from = 0;
+  for (;;) {
+    const open = text.indexOf("](", from);
+    if (open === -1) break;
+    const close = text.indexOf(")", open + 2);
+    if (close === -1) break;
+    found.push([open, close]);
+    from = close + 1;
+  }
+  return found;
+}
+
+/** The target of each markdown link in the text that is a site path. */
+function linkPaths(text: string): string[] {
+  return links(text)
+    .map(([open, close]) => text.slice(open + 2, close))
+    .filter((target) => target.startsWith("/"));
+}
+
+/** The text with each markdown link's target removed: `[Title](/x)` becomes `[Title]`. */
+function withoutLinkTargets(text: string): string {
+  let out = "";
+  let from = 0;
+  for (const [open, close] of links(text)) {
+    out += text.slice(from, open + 1);
+    from = close + 1;
+  }
+  return out + text.slice(from);
 }
 
 /** The address of a page's markdown file. */
@@ -112,9 +149,7 @@ export function contentPath(path: string): string {
 
 /** Every page path that `llms.txt` links to, in order, without repeats. */
 export function pagePaths(index: string): string[] {
-  return [
-    ...new Set([...index.matchAll(/\]\((\/[^)]*)\)/g)].map(([, path]) => path)),
-  ];
+  return [...new Set(linkPaths(index))];
 }
 
 function parsePage(
@@ -199,9 +234,10 @@ export class Docs {
     this.#sections = pages.flatMap((page) =>
       page.sections.map((section) => {
         // Link targets and image paths name other pages, so they are not searched.
-        const plain = section.text
-          .replace(/\]\([^)]*\)/g, "]")
-          .replace(/\b(href|src)="[^"]*"/g, "");
+        const plain = withoutLinkTargets(section.text).replace(
+          /\b(href|src)="[^"]*"/g,
+          "",
+        );
         const words = [
           ...terms(plain),
           ...(section.heading ? [] : terms(page.description)),
@@ -309,11 +345,11 @@ export class Docs {
     }
     const chosen = folder
       ? blocks.filter((block) => {
-          const link = block.join("\n").match(/\]\((\/[^)]*)\)/);
+          const [link] = linkPaths(block.join("\n"));
           if (!link) return false;
-          const rest = link[1].startsWith(`${this.base}/`)
-            ? link[1].slice(this.base.length)
-            : link[1];
+          const rest = link.startsWith(`${this.base}/`)
+            ? link.slice(this.base.length)
+            : link;
           return rest.split("/")[1] === folder;
         })
       : blocks;
@@ -323,15 +359,17 @@ export class Docs {
 
 /** About two hundred characters of the section around the first query word. */
 function snippet(text: string, query: string): string {
-  const flat = text
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
-      String.fromCodePoint(Number.parseInt(hex, 16)),
-    )
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&amp;/g, "&")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/[|*_`]+/g, " ")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+  const flat = withoutLinkTargets(
+    text
+      .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
+        String.fromCodePoint(Number.parseInt(hex, 16)),
+      )
+      .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+      .replace(/&amp;/g, "&")
+      .replace(/<[^<>]+>/g, " ")
+      .replace(/[|*_`]+/g, " "),
+  )
+    .replace(/[[\]]/g, "")
     .replace(/\s+/g, " ")
     .trim();
   const lower = flat.toLowerCase();
@@ -360,10 +398,15 @@ export function buildDocs(
   options: DocsOptions = {},
 ): Docs {
   const descriptions = new Map<string, string>();
-  for (const [, , path, description] of index.matchAll(
-    /\[([^\]]+)\]\((\/[^)]*)\): (.*)$/gm,
-  )) {
-    descriptions.set(path, description.trim());
+  // Each llms.txt line reads "- [Title](/path): description".
+  for (const line of index.split("\n")) {
+    const [link] = links(line);
+    if (!link) continue;
+    const [open, close] = link;
+    const path = line.slice(open + 2, close);
+    if (path.startsWith("/") && line.startsWith(": ", close + 1)) {
+      descriptions.set(path, line.slice(close + 3).trim());
+    }
   }
   const parsed = raws
     .map((raw) => parsePage(raw, descriptions))

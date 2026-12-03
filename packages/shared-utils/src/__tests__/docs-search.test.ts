@@ -260,6 +260,43 @@ describe("search", () => {
   });
 });
 
+describe("hostile input", () => {
+  it("stays fast on long runs that slow a backtracking pattern", () => {
+    const runs = [
+      "](/".repeat(50_000),
+      "[".repeat(50_000),
+      "[\\".repeat(50_000),
+      `/docs${"/".repeat(50_000)}x`,
+      "<".repeat(50_000),
+    ];
+    const started = performance.now();
+    for (const run of runs) {
+      normalizePath(run, "/docs");
+      pagePaths(run);
+      const docs = buildDocs(run, [`# Hostile (/docs/hostile)\n\n${run}`], {
+        base: "/docs",
+      });
+      docs.search("hostile docs");
+      docs.list("docs");
+    }
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
+  it("reads links the way the patterns did", () => {
+    expect(
+      pagePaths("- [A](/a): one\n- [B](https://x.test): two\n- [C](/c)"),
+    ).toEqual(["/a", "/c"]);
+    const docs = buildDocs("- [A](/a): The first page.\n- [B](/b):no space", [
+      "# A (/a)\n\nSee [B](/b) and [the site](https://x.test).",
+      "# B (/b)\n\nB text.",
+    ]);
+    expect(docs.page("/a")?.description).toBe("The first page.");
+    expect(docs.page("/b")?.description).toBe("");
+    expect(docs.search("site")[0].snippet).toBe("See B and the site.");
+    expect(docs.search("x.test")).toEqual([]);
+  });
+});
+
 describe("list", () => {
   it("narrows to one top-level folder", () => {
     const capital = rootDocs.list("capital");
