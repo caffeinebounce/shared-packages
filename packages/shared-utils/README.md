@@ -8,6 +8,9 @@ images, auth metadata parsing, request helpers, and URL validation.
 - `@caffeinebounce/shared-utils` exports the broad utility surface.
 - Subpaths include `./analytics`, `./formatters`, `./string`, and `./image` for
   narrower consumers.
+- `./docs-search` searches and reads a Fumadocs site through its `llms.txt` and
+  per-page markdown files. The Factory Docs and TCC Docs connectors use it. It
+  is not part of the root entrypoint.
 
 ## Belongs Here
 
