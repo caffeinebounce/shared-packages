@@ -1,5 +1,14 @@
 <!-- markdownlint-disable MD024 -->
 
+## 0.63.1
+
+### Patch Changes
+
+- Updated dependencies [e7cb0bc]
+- Updated dependencies [8a4d994]
+  - @caffeinebounce/shared-utils@0.8.0
+  - @caffeinebounce/logger@0.11.0
+
 ## 0.63.0
 
 ### Minor Changes
