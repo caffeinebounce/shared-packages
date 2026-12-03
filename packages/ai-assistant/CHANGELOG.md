@@ -1,5 +1,11 @@
 # @caffeinebounce/ai-assistant
 
+## 0.5.64
+
+### Patch Changes
+
+- @caffeinebounce/ui@0.63.1
+
 ## 0.5.63
 
 ### Patch Changes
