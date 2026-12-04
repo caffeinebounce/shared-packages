@@ -9,6 +9,9 @@ permissions:
   contents: write
   pull-requests: write
   packages: write
+  # npm trusted publishing: npm trades this job's OIDC token for a
+  # short-lived publish token, so the workflow holds no npm secret.
+  id-token: write
 
 concurrency:
   group: publish-${{ github.ref }}
@@ -21,8 +24,6 @@ jobs:
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       GITHUB_TOKEN: ${{ github.token }}
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
     steps:
       - name: Checkout
@@ -77,9 +78,6 @@ jobs:
           github-token: ${{ secrets.GH_PAT }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Check consumer dispatch configuration
         id: consumer_dispatch_config

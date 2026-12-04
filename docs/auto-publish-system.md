@@ -20,7 +20,7 @@ flowchart TD
   pr --> main["merge to main"]
   main --> version["Changesets version PR"]
   version --> publish["publish workflow"]
-  publish --> registry["GitHub Packages"]
+  publish --> registry["npm registry"]
   publish --> consumers["optional consumer update dispatch"]
 ```
 
@@ -100,17 +100,42 @@ Manual consumer update trigger:
 gh workflow run update-shared-packages.yml --repo <owner>/<consumer-repo>
 ```
 
-## Registry Auth
+## Registry and publish auth
 
-Use GitHub Packages auth for installs and publishing:
+The `@caffeinebounce/*` packages are public on npm
+(`https://registry.npmjs.org`). Installing them needs no token.
 
-```ini
-@caffeinebounce:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+`publish.yml` publishes through npm trusted publishing. npm checks the job's
+GitHub OIDC token against each package's trusted publisher, which names the
+repository `caffeinebounce/shared-packages` and the workflow `publish.yml`.
+npm then issues a short-lived publish token for that one run and adds
+provenance to the release. The repository and the workflow hold no npm secret,
+so there is no token to renew.
+
+Each package needs its trusted publisher before CI can release it. A
+maintainer signed in to npm adds it once per package, either in the package's
+npm settings (Trusted Publisher, GitHub Actions) or from the command line:
+
+```bash
+npm trust github @caffeinebounce/<package> --repo caffeinebounce/shared-packages --file publish.yml --allow-publish --yes
+npm trust list @caffeinebounce/<package>
 ```
 
-Use read-only package tokens for installs. Publishing credentials should be
-available only to release workflows.
+Two npm rules shape when and how to add it:
+
+- The trusted publisher must allow `npm publish`, because `changeset publish`
+  runs `npm publish`. Without it, npm allows only `npm stage publish`.
+- npm validates a new trusted publisher on its first publish and expires it if
+  no publish uses it within two days. Add it when the package has a version
+  ready to release, then merge the version PR. An expired one must be deleted
+  and created again. npm asks for the maintainer's second factor on each add.
+
+npm accepts a trusted publisher only for a package that already exists. A new
+package therefore publishes its first version by hand (`yarn release` while
+signed in to npm) and gets its trusted publisher afterwards.
+
+Renaming `publish.yml` breaks every package's trusted publisher. Update each
+one with `npm trust` in the same change.
 
 ## Troubleshooting
 
@@ -125,7 +150,9 @@ If publishing fails, verify:
 - package names and versions are correct
 - `dist` exists after `yarn build`
 - package manifests include the expected `files` allowlist
-- registry auth is available to the publish workflow
+- the package's trusted publisher names `caffeinebounce/shared-packages` and
+  `publish.yml` (`npm trust list @caffeinebounce/<package>`)
+- the job still has the `id-token: write` permission
 - `yarn validate:packages` passes locally
 
 If a consumer update PR is not created, inspect that consumer repository's

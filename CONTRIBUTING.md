@@ -21,13 +21,9 @@ license unless a separate written agreement says otherwise.
 
 ## Access
 
-Packages publish to GitHub Packages under `@caffeinebounce/*`. Registry
-operations require a GitHub token with package access.
-
-```ini
-@caffeinebounce:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
+Packages publish to npm under `@caffeinebounce/*` and install without a token.
+Release auth is described in
+[docs/auto-publish-system.md](./docs/auto-publish-system.md#registry-and-publish-auth).
 
 Do not commit `.npmrc`, `.yarnrc.local.yml`, environment files, tokens, or
 machine-specific auth state with real secrets.
@@ -141,7 +137,7 @@ yarn verify:pre-public
 ## Release Flow
 
 Feature PRs merge to `main`. Changesets opens a version PR. Merging the version
-PR publishes updated packages to GitHub Packages and triggers consumer update
+PR publishes updated packages to npm and triggers consumer update
 automation where configured.
 
 Maintainer references:

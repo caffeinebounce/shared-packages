@@ -1,6 +1,6 @@
 # Shared Packages
 
-Source-available reusable packages published to GitHub Packages under the
+Source-available reusable packages published to npm under the
 `@caffeinebounce/*` scope, plus a shared Swift package for native macOS UI. The
 monorepo uses Turborepo, React 19, TypeScript (strict), Tailwind CSS v4, Biome,
 Vitest, Tsup, and Changesets.
@@ -34,14 +34,8 @@ logic inside shared packages.
 ## Requirements & Registry
 
 - Node.js 25+, Yarn 4.12.0 (Berry)
-- `GITHUB_TOKEN` with `read:packages` for local installs and `write:packages`
-  for maintainers who publish releases
-- `.npmrc` (or user-level config):
-
-```ini
-@caffeinebounce:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
+- No registry token: the packages are public on npm. Release auth is in
+  [docs/auto-publish-system.md](docs/auto-publish-system.md#registry-and-publish-auth).
 
 ## Quick Start
 
@@ -88,7 +82,7 @@ They check and auto-fix:
 
 1. Create a changeset with `yarn changeset` (choose patch/minor/major) for published package changes.
 2. Merge feature PRs; Changesets action opens a version-bump PR.
-3. Merge the version-bump PR; `publish.yml` builds and publishes to GitHub Packages.
+3. Merge the version-bump PR; `publish.yml` builds and publishes to npm through trusted publishing.
 4. After publish, `publish.yml` can notify configured consumer repositories
    through `update-shared-packages` dispatch events.
 
