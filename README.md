@@ -83,8 +83,8 @@ They check and auto-fix:
 1. Create a changeset with `yarn changeset` (choose patch/minor/major) for published package changes.
 2. Merge feature PRs; Changesets action opens a version-bump PR.
 3. Merge the version-bump PR; `publish.yml` builds and publishes to npm through trusted publishing.
-4. After publish, `publish.yml` can notify configured consumer repositories
-   through `update-shared-packages` dispatch events.
+4. Consumer repositories update to the new versions with their own tooling.
+   See [Consumer Updates](docs/auto-publish-system.md#consumer-updates).
 
 PR CI runs `yarn check:changelog` to enforce this. The check verifies every package changelog starts at its current `package.json` version, and source, package manifest, package build config, package CSS, and shared Tsup tooling changes require either a `.changeset/*.md` file or an explicit PR-body exception.
 
@@ -101,12 +101,6 @@ Manual publishing (maintainers):
 
 ```bash
 yarn release
-```
-
-Consumer manual update (if needed):
-
-```bash
-gh workflow run update-shared-packages.yml --repo <owner>/<consumer-repo>
 ```
 
 ## Docs

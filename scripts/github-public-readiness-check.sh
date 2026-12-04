@@ -43,7 +43,6 @@ dependabot_open="$(gh api "repos/$REPO/dependabot/alerts?state=open&per_page=100
 security_json="$(gh api "repos/$REPO" --jq '.security_and_analysis // {}')"
 automated_security_fixes="$(gh api "repos/$REPO/automated-security-fixes" --jq '.enabled')"
 remote_branches="$(gh api "repos/$REPO/git/matching-refs/heads" --paginate --jq '.[].ref' | sed 's#refs/heads/##' | sort | paste -sd ',' -)"
-consumer_repo="$(gh variable list --repo "$REPO" | awk '$1 == "SHARED_PACKAGES_CONSUMER_REPOSITORY" { print $2 }')"
 is_private="$(jq -r '.isPrivate' <<<"$repo_json")"
 visibility="$(jq -r '.visibility' <<<"$repo_json")"
 
@@ -89,7 +88,6 @@ unexpected_remote_branches="$(
 
 assert_eq "unexpected remote branches" "$unexpected_remote_branches" ""
 echo "PASS remote branches: $remote_branches"
-assert_eq "consumer repository variable" "$consumer_repo" "caffeinebounce/compass"
 
 if [[ "$is_private" == "false" ]]; then
   secret_scanning_status="$(jq -r '.secret_scanning.status // "unknown"' <<<"$security_json")"

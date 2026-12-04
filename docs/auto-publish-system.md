@@ -21,7 +21,7 @@ flowchart TD
   main --> version["Changesets version PR"]
   version --> publish["publish workflow"]
   publish --> registry["npm registry"]
-  publish --> consumers["optional consumer update dispatch"]
+  registry --> consumers["consumer repos update on their own"]
 ```
 
 ## Making A Package Change
@@ -89,16 +89,13 @@ yarn release
 
 ## Consumer Updates
 
-Consumer update automation is optional and should be documented in each
-consumer repository. This repository should only document the generic contract:
-published packages can trigger an `update-shared-packages` dispatch with a
-payload containing the source SHA and the published package list.
+Each consumer repository updates to new versions with its own tooling and
+documents that tooling itself. The publish workflow does not notify consumers.
 
-Manual consumer update trigger:
-
-```bash
-gh workflow run update-shared-packages.yml --repo <owner>/<consumer-repo>
-```
+The workflow sent an `update-shared-packages` repository dispatch until
+2026-12-04. No consumer had listened for it since 2026-01-08, so the step was
+removed. A consumer that wants a push signal can add a listener, and this
+repository can bring the step back with a token that reaches that consumer.
 
 ## Registry and publish auth
 
