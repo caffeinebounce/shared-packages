@@ -113,12 +113,22 @@ provenance to the release. The repository and the workflow hold no npm secret,
 so there is no token to renew.
 
 Each package needs its trusted publisher before CI can release it. A
-maintainer signed in to npm adds it once per package:
+maintainer signed in to npm adds it once per package, either in the package's
+npm settings (Trusted Publisher, GitHub Actions) or from the command line:
 
 ```bash
-npm trust github @caffeinebounce/<package> --repo caffeinebounce/shared-packages --file publish.yml --yes
+npm trust github @caffeinebounce/<package> --repo caffeinebounce/shared-packages --file publish.yml --allow-publish --yes
 npm trust list @caffeinebounce/<package>
 ```
+
+Two npm rules shape when and how to add it:
+
+- The trusted publisher must allow `npm publish`, because `changeset publish`
+  runs `npm publish`. Without it, npm allows only `npm stage publish`.
+- npm validates a new trusted publisher on its first publish and expires it if
+  no publish uses it within two days. Add it when the package has a version
+  ready to release, then merge the version PR. An expired one must be deleted
+  and created again. npm asks for the maintainer's second factor on each add.
 
 npm accepts a trusted publisher only for a package that already exists. A new
 package therefore publishes its first version by hand (`yarn release` while
