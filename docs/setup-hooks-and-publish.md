@@ -92,12 +92,8 @@ gitleaks detect --source . --redact
 
 ## Consumer Updates
 
-Consumer-specific update workflows should live in the consuming repositories.
-If a consumer exposes a manual update workflow, maintainers can trigger it with:
-
-```bash
-gh workflow run update-shared-packages.yml --repo <owner>/<consumer-repo>
-```
+Consumer-specific update tooling lives in the consuming repositories. See
+[Consumer Updates](auto-publish-system.md#consumer-updates).
 
 Keep consumer repository names, deployment details, and operational runbooks in
 the consuming repositories unless they are intended to be public here.

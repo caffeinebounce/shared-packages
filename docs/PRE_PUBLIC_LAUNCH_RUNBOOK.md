@@ -21,16 +21,15 @@ Delete any newly-created stale branch before the visibility flip:
 git push origin --delete <branch-name>
 ```
 
-Rotate `GH_PAT` if cross-repository dispatch should continue after the
-visibility change. The publish workflow skips consumer dispatch when either
-`GH_PAT` or `SHARED_PACKAGES_CONSUMER_REPOSITORY` is missing.
+Rotate `GH_PAT` before it expires. The publish and Changesets automerge
+workflows use it to open and merge the version PR. The publish workflow no
+longer sends a consumer dispatch (removed 2026-12-04).
 
 Best practice for a temporary token:
 
 - Token type: fine-grained personal access token.
 - Resource owner: `caffeinebounce`.
-- Repository access: only `caffeinebounce/shared-packages` and the configured
-  consumer repository, currently `caffeinebounce/compass`.
+- Repository access: only `caffeinebounce/shared-packages`.
 - Expiration: 90 days or less.
 - Repository permissions: `Contents: Read and write` and `Pull requests: Read
   and write`; leave everything else unset unless GitHub requires it.

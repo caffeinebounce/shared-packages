@@ -78,29 +78,3 @@ jobs:
           github-token: ${{ secrets.GH_PAT }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-
-      - name: Check consumer dispatch configuration
-        id: consumer_dispatch_config
-        run: |
-          if [ -n "${GH_PAT}" ] && [ -n "${CONSUMER_REPOSITORY}" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
-          CONSUMER_REPOSITORY: ${{ vars.SHARED_PACKAGES_CONSUMER_REPOSITORY }}
-
-      - name: Notify consumer about published packages
-        if: steps.changesets.outputs.published == 'true' && steps.consumer_dispatch_config.outputs.available == 'true'
-        uses: peter-evans/repository-dispatch@v4
-        with:
-          token: ${{ secrets.GH_PAT }}
-          repository: ${{ vars.SHARED_PACKAGES_CONSUMER_REPOSITORY }}
-          event-type: update-shared-packages
-          client-payload: |
-            {
-              "source": "shared-packages",
-              "sha": "${{ github.sha }}",
-              "packages": ${{ steps.changesets.outputs.publishedPackages }}
-            }
